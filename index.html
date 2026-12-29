@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>允允新年快樂</title>
+<meta property="og:title" content="允允新年快樂">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    color: #3a2e2a;
+    background:
+      radial-gradient(1200px 700px at 50% -10%, rgba(233, 196, 178, .55), transparent 60%),
+      radial-gradient(900px 600px at 85% 110%, rgba(196, 181, 224, .35), transparent 60%),
+      linear-gradient(165deg, #f3ddd8 0%, #faf1ec 42%, #e9e2f0 100%);
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 30px 14px 46px;
+    overflow-x: hidden;
+  }
+  #dust { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+
+  .stage { position: relative; z-index: 2; width: 100%; max-width: 640px; perspective: 1200px; }
+
+  /* ---------- Envelope ---------- */
+  #envelopeWrap { text-align: center; transition: opacity .8s ease, transform .8s ease; }
+  #envelopeWrap.gone { opacity: 0; transform: translateY(24px) scale(.97); pointer-events: none; }
+  .env {
+    position: relative; width: min(520px, 92vw); height: calc(min(520px, 92vw) * .66);
+    margin: 0 auto;
+    background: linear-gradient(150deg, #fffefb, #f7ece4);
+    border: 1px solid #cbb59a;
+    box-shadow: 0 30px 60px rgba(120, 84, 70, .28), 0 4px 14px rgba(120, 84, 70, .15);
+    overflow: visible;
+  }
+  .env::before {
+    content: ""; position: absolute; inset: 10px;
+    border: 1px solid rgba(176, 141, 87, .45); pointer-events: none;
+  }
+  .env .flap {
+    position: absolute; left: 0; right: 0; top: 0; height: 52%;
+    background: linear-gradient(180deg, #fdf6ef, #f3e4d8);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    border-bottom: 1px solid rgba(176,141,87,.35);
+    transform-origin: top center;
+    transition: transform 1s cubic-bezier(.6,.02,.3,1), opacity .5s ease .55s;
+    z-index: 3;
+  }
+  .env.open .flap { transform: rotateX(178deg); opacity: 0; }
+  .env .addr {
+    position: absolute; left: 0; right: 0; top: 58%;
+    text-align: center; z-index: 2;
+    color: #8a6a52; letter-spacing: .5em; font-size: 15px; text-indent: .5em;
+  }
+  .env .addr small { display: block; margin-top: 10px; letter-spacing: .3em; font-size: 11px; color: #b08d57; text-indent: .3em; }
+  #seal {
+    position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%);
+    width: 74px; height: 74px; border-radius: 50%;
+    border: none; cursor: pointer; z-index: 4;
+    background: radial-gradient(circle at 35% 30%, #d98a94, #a83e50 55%, #7e2a3a);
+    box-shadow: 0 6px 18px rgba(126, 42, 58, .45), inset 0 2px 5px rgba(255,255,255,.35), inset 0 -4px 8px rgba(0,0,0,.25);
+    color: #f6ddc4; font-family: "Snell Roundhand", "Apple Chancery", cursive;
+    font-size: 34px; line-height: 1;
+    transition: transform .5s ease, opacity .5s ease;
+  }
+  #seal::after {
+    content: ""; position: absolute; inset: 6px; border-radius: 50%;
+    border: 1px solid rgba(246, 221, 196, .55);
+  }
+  #seal:active { transform: translate(-50%, -50%) scale(.94); }
+  .env.open #seal { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+  .hint { margin-top: 26px; color: #96755f; font-size: 14px; letter-spacing: .35em; text-indent: .35em; animation: breathe 2.6s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+
+  /* ---------- Letter card ---------- */
+  #card {
+    display: none;
+    background:
+      linear-gradient(rgba(255,253,248,.92), rgba(255,253,248,.92)),
+      repeating-linear-gradient(0deg, #f3e9dd 0 2px, transparent 2px 5px);
+    background-color: #fffdf8;
+    border: 1px solid #b08d57;
+    box-shadow: 0 34px 70px rgba(120, 84, 70, .30), 0 4px 16px rgba(120, 84, 70, .16);
+    padding: 54px 34px 46px;
+    position: relative;
+    opacity: 0; transform: translateY(46px) scale(.96);
+  }
+  #card.show { display: block; animation: rise 1.15s cubic-bezier(.22,.8,.3,1) forwards; }
+  @keyframes rise { to { opacity: 1; transform: translateY(0) scale(1); } }
+  #card .frame { position: absolute; inset: 12px; border: 1px solid rgba(176,141,87,.55); pointer-events: none; }
+  #card .frame::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(176,141,87,.28); }
+  .corner { position: absolute; width: 30px; height: 30px; pointer-events: none; }
+  .corner svg { width: 100%; height: 100%; }
+  .corner.tl { top: 16px; left: 16px; }
+  .corner.tr { top: 16px; right: 16px; transform: scaleX(-1); }
+  .corner.bl { bottom: 16px; left: 16px; transform: scaleY(-1); }
+  .corner.br { bottom: 16px; right: 16px; transform: scale(-1); }
+
+  .head-orn { display: flex; align-items: center; gap: 12px; max-width: 320px; margin: 2px auto 8px; }
+  .head-orn .line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #b08d57); }
+  .head-orn .line.r { background: linear-gradient(90deg, #b08d57, transparent); }
+  .head-orn .dia { width: 8px; height: 8px; background: #b08d57; transform: rotate(45deg); flex: none; }
+  .head-orn .dia.big { width: 11px; height: 11px; background: linear-gradient(135deg, #d3af6e, #96762f); }
+  .topline { text-align: center; color: #96762f; font-size: 12px; letter-spacing: .55em; text-indent: .55em; margin-bottom: 34px; }
+
+  #letter { font-size: 19px; line-height: 2.1; position: relative; z-index: 2; }
+  #letter h1 {
+    font-size: 24px; font-weight: 700; color: #4a3532; margin-bottom: 30px; letter-spacing: .04em;
+  }
+  #letter p { margin-bottom: 28px; text-align: left; white-space: pre-wrap; }
+  #letter .clause { display: inline-block; vertical-align: top; }
+  #letter .ch { opacity: 0; display: inline-block; transform: translateY(7px); filter: blur(2px); transition: opacity .34s ease, transform .34s ease, filter .34s ease; }
+  #letter .ch.on { opacity: 1; transform: translateY(0); filter: blur(0); }
+  .caret { display: inline-block; width: 2px; height: 1.05em; background: linear-gradient(#c9a86a, #96762f); vertical-align: -0.15em; margin-left: 2px; animation: blink .75s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #letter .sign { text-align: right; margin-top: 42px; line-height: 1.9; }
+  #letter .sign .name {
+    font-family: "Snell Roundhand", "Apple Chancery", "Segoe Script", cursive;
+    font-size: 34px; color: #6d4c2f; letter-spacing: .02em;
+  }
+  #letter .sign .date { font-size: 16px; color: #7a5c40; letter-spacing: .12em; }
+
+  .end-orn { display: flex; align-items: center; gap: 12px; max-width: 260px; margin: 38px auto 0; opacity: 0; transform: scaleX(.4); transition: opacity .9s ease, transform .9s ease; }
+  .end-orn.show { opacity: 1; transform: scaleX(1); }
+  .end-orn .line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #b08d57); }
+  .end-orn .line.r { background: linear-gradient(90deg, #b08d57, transparent); }
+  .end-orn .dia { width: 8px; height: 8px; background: #b08d57; transform: rotate(45deg); flex: none; }
+
+  #replay {
+    display: none; margin: 30px auto 0; background: none; cursor: pointer;
+    border: 1px solid rgba(176,141,87,.6); color: #96762f;
+    font-family: inherit; font-size: 13px; letter-spacing: .3em; text-indent: .3em;
+    padding: 9px 22px; border-radius: 999px;
+  }
+  #replay.show { display: block; }
+</style>
+</head>
+<body>
+<canvas id="dust"></canvas>
+<audio id="voice" src="voice.mp3" preload="auto"></audio>
+<audio id="bgm" src="bgm.mp3" preload="auto"></audio>
+
+<div class="stage">
+  <!-- Envelope -->
+  <div id="envelopeWrap">
+    <div class="env" id="env">
+      <div class="flap"></div>
+      <div class="addr">允允<small>NEW YEAR · 2027</small></div>
+      <button id="seal" aria-label="開啟這封信">S</button>
+    </div>
+    <div class="hint">輕 點 封 印 · 開 啟 這 封 信</div>
+  </div>
+
+  <!-- Letter -->
+  <div id="card">
+    <div class="frame"></div>
+    <span class="corner tl"><svg viewBox="0 0 30 30" fill="none" stroke="#b08d57" stroke-width="1.2"><path d="M1 29 V9 Q1 1 9 1 H29"/><path d="M6 29 V12 Q6 6 12 6 H29" opacity=".45"/><circle cx="10" cy="10" r="1.6" fill="#b08d57" stroke="none"/></svg></span>
+    <span class="corner tr"><svg viewBox="0 0 30 30" fill="none" stroke="#b08d57" stroke-width="1.2"><path d="M1 29 V9 Q1 1 9 1 H29"/><path d="M6 29 V12 Q6 6 12 6 H29" opacity=".45"/><circle cx="10" cy="10" r="1.6" fill="#b08d57" stroke="none"/></svg></span>
+    <span class="corner bl"><svg viewBox="0 0 30 30" fill="none" stroke="#b08d57" stroke-width="1.2"><path d="M1 29 V9 Q1 1 9 1 H29"/><path d="M6 29 V12 Q6 6 12 6 H29" opacity=".45"/><circle cx="10" cy="10" r="1.6" fill="#b08d57" stroke="none"/></svg></span>
+    <span class="corner br"><svg viewBox="0 0 30 30" fill="none" stroke="#b08d57" stroke-width="1.2"><path d="M1 29 V9 Q1 1 9 1 H29"/><path d="M6 29 V12 Q6 6 12 6 H29" opacity=".45"/><circle cx="10" cy="10" r="1.6" fill="#b08d57" stroke="none"/></svg></span>
+
+    <div class="head-orn"><span class="line"></span><span class="dia"></span><span class="dia big"></span><span class="dia"></span><span class="line r"></span></div>
+    <div class="topline">NEW YEAR · 2027</div>
+
+    <div id="letter">
+      <h1 data-block>允允：</h1>
+      <p data-block>第一句2027新年快樂，就是要給最在乎的人。</p>
+      <p data-block>認識妳之後我發現，妳是那種把生活過得很認真的人。
+事情再小，妳都想做到最好；
+心裡再累，也都能獨立承受。</p>
+      <p data-block>新的一年，希望妳對自己更好一點，
+累的時候有人懂，忙的時候有人等。</p>
+      <p data-block>很開心2027的第一天有妳相伴。
+我們不趕時間，慢慢走，繼續分享彼此的生活。
+願新的一年，妳想要的都水到渠成。
+而我，能一直是妳回頭就看得到的那個人。</p>
+      <div class="sign">
+        <div class="name" data-block>Steven</div>
+        <div class="date" data-block>2027年1月1日</div>
+      </div>
+    </div>
+
+    <div class="end-orn" id="endOrn"><span class="line"></span><span class="dia"></span><span class="line r"></span></div>
+    <button id="replay">再 看 一 次</button>
+  </div>
+</div>
+
+<script>
+  /* gold dust */
+  (function () {
+    var c = document.getElementById('dust'), x = c.getContext('2d'), W, H, ps = [];
+    function size() { W = c.width = innerWidth; H = c.height = innerHeight; }
+    size(); addEventListener('resize', size);
+    for (var i = 0; i < 42; i++) ps.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.7, s: .00016 + Math.random() * .0004, p: Math.random() * 6.28, a: .25 + Math.random() * .5 });
+    (function tick(t) {
+      x.clearRect(0, 0, W, H);
+      ps.forEach(function (p) {
+        p.y -= p.s; if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+        var tw = .55 + .45 * Math.sin(t / 900 + p.p);
+        x.beginPath();
+        x.arc(p.x * W + Math.sin(t / 1600 + p.p) * 9, p.y * H, p.r, 0, 6.29);
+        x.fillStyle = 'rgba(196,158,92,' + (p.a * tw) + ')';
+        x.fill();
+      });
+      requestAnimationFrame(tick);
+    })(0);
+  })();
+
+  var SPEED = 66, PARA_PAUSE = 460;
+  var seal = document.getElementById('seal');
+  var env = document.getElementById('env');
+  var wrap = document.getElementById('envelopeWrap');
+  var card = document.getElementById('card');
+  var endOrn = document.getElementById('endOrn');
+  var replay = document.getElementById('replay');
+  var typing = false;
+
+  function prepare() {
+    var blocks = Array.prototype.slice.call(document.querySelectorAll('[data-block]'));
+    var PUNCT = '，；。！？';
+    blocks.forEach(function (b) {
+      var text = b.textContent;
+      b.textContent = '';
+      b._spans = [];
+      var clause = document.createElement('span');
+      clause.className = 'clause';
+      b.appendChild(clause);
+      text.split('').forEach(function (ch) {
+        if (ch === '\n') {
+          b.appendChild(document.createElement('br'));
+          b._spans.push(null);
+          clause = document.createElement('span');
+          clause.className = 'clause';
+          b.appendChild(clause);
+          return;
+        }
+        var s = document.createElement('span');
+        s.className = 'ch'; s.textContent = ch;
+        clause.appendChild(s); b._spans.push(s);
+        if (PUNCT.indexOf(ch) >= 0) {
+          clause = document.createElement('span');
+          clause.className = 'clause';
+          b.appendChild(clause);
+        }
+      });
+    });
+    return blocks;
+  }
+
+  var TIMINGS = [300, 847, 1393, 1940, 2487, 3033, 3580, 3800, 4020, 4180, 4340, 4620, 4760, 4960, 5040, 5120, 5220, 5320, 5520, 5760, 6240, 6420, 6560, 6680, 7510, 8340, 8820, 9020, 9160, 9320, 9480, 9880, 10130, 10255, 10380, 10790, 11200, 11400, 11560, 11820, 12080, 12340, 12780, 12900, 13060, 13300, 13540, 13670, 14265, 14860, 15100, 15450, 15800, 16110, 16420, 17140, 17260, 17460, 17640, 17780, 17940, 18380, 18820, 19300, 19510, 19720, 19870, 20020, 21080, 21220, 21380, 21540, 21680, 21920, 22670, 23420, 23900, 24020, 24180, 24330, 24480, 24830, 25180, 25520, 25760, 25940, 26030, 26120, 26420, 26560, 26990, 27420, 28020, 28167, 28313, 28460, 28670, 28880, 29050, 29220, 30320, 30447, 30573, 30700, 30990, 31280, 31930, 32580, 33180, 33440, 33700, 33990, 34280, 34460, 34640, 34840, 34960, 35080, 35440, 35740, 35900, 36120, 36610, 37100, 37400, 37700, 38300, 38460, 38690, 38805, 38920, 39330, 39740, 40220, 40700, 41020, 41340, 41640, 41940, 42280, 42480, 42640, 42880, 43730, 44580, 45180, 45620, 45760, 45900, 46040, 46180, 46540, 46900, 47120, 47340, 47560, 47820, 48030, 48240, 48400, 48560, 49640, 50013, 50387, 50760, 50910, 51060, 51340, 51500, 51700, 51900, 52100, 52260, 52380, 52540, 52640, 52760, 52880, 53020];
+  var SIGN_T = 53920;
+  var charSpans = [];
+  var syncIdx = 0, syncTimer = null, syncT0 = 0;
+  var caretEl = document.createElement('span'); caretEl.className = 'caret';
+  function startSync() {
+    stopSync();
+    typing = true;
+    syncIdx = 0; syncT0 = performance.now();
+    if (charSpans.length) charSpans[0].parentNode.insertBefore(caretEl, charSpans[0]);
+    syncTimer = setInterval(syncTick, 40);
+    syncTick();
+  }
+  function stopSync() { if (syncTimer) { clearInterval(syncTimer); syncTimer = null; } }
+  function syncNow() {
+    if (!voice.paused || voice.currentTime > 0) return voice.currentTime * 1000;
+    return performance.now() - syncT0;
+  }
+  function syncTick() {
+    if (performance.now() - syncT0 > SIGN_T + 8000) {
+      charSpans.forEach(function (s) { s.classList.add('on'); });
+      syncIdx = charSpans.length;
+      finishSync();
+      return;
+    }
+    var now = syncNow();
+    while (syncIdx < charSpans.length && charSpans[syncIdx]._t <= now) {
+      var s = charSpans[syncIdx];
+      s.classList.add('on');
+      s.parentNode.insertBefore(caretEl, s.nextSibling);
+      syncIdx++;
+    }
+    if (syncIdx >= charSpans.length) finishSync();
+  }
+  function finishSync() {
+    stopSync();
+    if (caretEl.parentNode) caretEl.remove();
+    endOrn.classList.add('show');
+    replay.classList.add('show');
+    typing = false;
+  }
+
+  var blocks = prepare();
+  blocks.forEach(function (b) { b._spans.forEach(function (s) { if (s) charSpans.push(s); }); });
+  charSpans.forEach(function (s, i) { s._t = i < TIMINGS.length ? TIMINGS[i] : SIGN_T; });
+
+  /* 背景音：《那天下雨了》副歌段，很小聲地墊在語音下面 */
+  var bgm = document.getElementById('bgm');
+  function startBgm() {
+    bgm.currentTime = 0;
+    bgm.volume = 0;
+    var p = bgm.play();
+    if (p && p.catch) p.catch(function () {});
+    var v = 0;
+    var iv = setInterval(function () {
+      v = Math.min(0.85, v + 0.04);
+      bgm.volume = v;
+      if (v >= 0.85) clearInterval(iv);
+    }, 120);
+  }
+
+  /* Steven 親自唸的聲音：開信時與文字同步開始，唸的時候音樂壓低，唸完音樂回升 */
+  var voice = document.getElementById('voice');
+  function unlockVoice() {
+    try {
+      var p = voice.play();
+      voice.pause();
+      voice.currentTime = 0;
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  function playVoice() {
+    voice.currentTime = 0;
+    var p = voice.play();
+    if (p && p.catch) p.catch(function () {});
+    startSync();
+  }
+  voice.addEventListener('ended', function () {
+    if (voice.currentTime < 50) return;
+    charSpans.forEach(function (s) { s.classList.add('on'); });
+    syncIdx = charSpans.length;
+    finishSync();
+  });
+
+  seal.addEventListener('click', function () {
+    startBgm();
+    unlockVoice();
+    env.classList.add('open');
+    setTimeout(function () {
+      wrap.classList.add('gone');
+      setTimeout(function () {
+        wrap.style.display = 'none';
+        card.classList.add('show');
+        setTimeout(function () { playVoice(); }, 650);
+      }, 500);
+    }, 620);
+  });
+
+  replay.addEventListener('click', function () {
+    if (typing) return;
+    endOrn.classList.remove('show');
+    replay.classList.remove('show');
+    document.querySelectorAll('#letter .ch.on').forEach(function (s) { s.classList.remove('on'); });
+    setTimeout(function () { startBgm(); playVoice(); }, 350);
+  });
+</script>
+</body>
+</html>
